@@ -925,10 +925,9 @@ function editAd(id) {
   document.getElementById("postModal").classList.add("open");
 }
 
-async function deleteAd(id) {
+function deleteAd(id) {
   LISTINGS = LISTINGS.filter(x => x.id !== id);
   localStorage.setItem("osontop_listings", JSON.stringify(LISTINGS));
-  await deleteListingApi(id);
   renderMyListingsInAccount();
   renderListings();
   if (ADMIN_UNLOCKED) renderAdminPanelContent();
@@ -1127,7 +1126,7 @@ async function validateSingleImageAgainstTitle() {
   }
 }
 
-async function handleSaveAd(e) {
+function handleSaveAd(e) {
   e.preventDefault();
   const msgEl = document.getElementById("imageValidationMsg");
   if (!selectedSingleImage) {
@@ -1149,10 +1148,8 @@ async function handleSaveAd(e) {
   const negotiable = document.getElementById("adNegotiable").checked;
 
   if (editingAdId) {
-    const targetId = editingAdId;
-    const existing = LISTINGS.find(item => item.id === targetId) || {};
-    const updatedAd = {
-      ...existing,
+    LISTINGS = LISTINGS.map(item => item.id === editingAdId ? {
+      ...item,
       title: document.getElementById("adTitle").value.trim(),
       price,
       condition,
@@ -1163,13 +1160,10 @@ async function handleSaveAd(e) {
       phone: document.getElementById("adPhone").value.trim(),
       img: selectedSingleImage.dataUrl,
       desc: document.getElementById("adDesc").value.trim() || "-"
-    };
-    LISTINGS = LISTINGS.map(item => item.id === targetId ? updatedAd : item);
+    } : item);
     editingAdId = null;
-    localStorage.setItem("osontop_listings", JSON.stringify(LISTINGS));
-    await updateListingApi(targetId, updatedAd);
   } else {
-    const newAd = {
+    LISTINGS.unshift({
       id: Date.now(),
       ownerId: CURRENT_USER ? CURRENT_USER.id : null,
       title: document.getElementById("adTitle").value.trim(),
@@ -1185,10 +1179,7 @@ async function handleSaveAd(e) {
       img: selectedSingleImage.dataUrl,
       messages: [],
       desc: document.getElementById("adDesc").value.trim() || "-"
-    };
-    LISTINGS.unshift(newAd);
-    localStorage.setItem("osontop_listings", JSON.stringify(LISTINGS));
-    await createListingApi(newAd);
+    });
   }
 
   localStorage.setItem("osontop_listings", JSON.stringify(LISTINGS));
@@ -1205,51 +1196,3 @@ function toggleCatalogModal() { document.getElementById("catalogOverlay").classL
 function closeCatalogOnBg(e) { if (e.target.id === "catalogOverlay") toggleCatalogModal(); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
-
-
-
-function applyAuthenticatedUser(authPayload) {
-  const userObj = authPayload && authPayload.user ? authPayload.user : authPayload;
-  if (!userObj || (!userObj.email && !userObj.id)) return null;
-
-  const normalizedUser = {
-    id: userObj.id || Date.now(),
-    name: userObj.name || userObj.full_name || "Foydalanuvchi",
-    email: (userObj.email || "").trim().toLowerCase(),
-    phone: userObj.phone || "",
-    avatar: userObj.avatar || "",
-    favorites: Array.isArray(userObj.favorites) ? userObj.favorites : (CURRENT_USER?.favorites || [])
-  };
-
-  CURRENT_USER = normalizedUser;
-  const idx = USERS.findIndex(u =>
-    (normalizedUser.id && u.id === normalizedUser.id) ||
-    (normalizedUser.email && (u.email || "").toLowerCase() === normalizedUser.email)
-  );
-
-  if (idx >= 0) {
-    USERS[idx] = { ...USERS[idx], ...normalizedUser };
-  } else {
-    USERS.push(normalizedUser);
-  }
-
-  localStorage.setItem("osontop_users", JSON.stringify(USERS));
-  localStorage.setItem("osontop_current_user", JSON.stringify(CURRENT_USER));
-  return CURRENT_USER;
-}
-
-async function signupUserApi(payload) {
-  const res = await apiRequest("/auth/signup", {
-    method: "POST",
-    body: JSON.stringify(payload)
-  });
-  return applyAuthenticatedUser(res);
-}
-
-async function loginUserApi(payload) {
-  const res = await apiRequest("/auth/login", {
-    method: "POST",
-    body: JSON.stringify(payload)
-  });
-  return applyAuthenticatedUser(res);
-}
