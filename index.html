@@ -1,0 +1,492 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OsonTop.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Tepada Navigatsiya -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#" class="logo" onclick="resetHome(event)">
+        <div class="logo-mark">O</div>
+        <span>OsonTop<small>.com</small></span>
+      </a>
+
+      <button class="catalog-btn" type="button" onclick="toggleCatalogModal()">
+        <i data-lucide="layout-grid"></i>
+        <span data-i18n="catalog">Katalog</span>
+      </button>
+
+      <!-- Qidiruv -->
+      <div class="search-wrapper" id="searchWrapper">
+        <div class="search-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Nimani qidiryapsiz? (masalan: velosiped, muzlatkich...)" autocomplete="off" />
+          <button class="search-clear" id="clearSearchBtn" type="button" onclick="clearSearch()" style="display:none;">
+            <i data-lucide="x"></i>
+          </button>
+          <button class="search-submit" type="button" onclick="applySearch()" data-i18n="findBtn">Topish</button>
+        </div>
+
+        <div class="search-dropdown" id="searchDropdown">
+          <div class="dropdown-section">
+            <div class="dropdown-title" data-i18n="popularQueries">Ommabop so'rovlar</div>
+            <div class="popular-chips" id="popularChips"></div>
+          </div>
+          <div class="dropdown-section">
+            <div class="dropdown-title" data-i18n="all30Cats">30 ta asosiy bo'lim</div>
+            <div class="quick-cats-grid" id="quickCatsGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- O'ng taraf tugmalari -->
+      <div class="header-actions">
+        <button class="icon-action" type="button" onclick="toggleLanguage()" id="langToggleBtn" title="Tilni o'zgartirish">
+          <i data-lucide="languages"></i>
+          <span id="langLabel">RU</span>
+        </button>
+
+        <button class="icon-action" type="button" onclick="toggleDarkMode()" id="themeToggleBtn" title="Qora rejim">
+          <i data-lucide="moon" id="themeIcon"></i>
+        </button>
+
+        <button class="icon-action" type="button" onclick="toggleFavoritesView()" id="favBtn" title="Layk / Saralangan">
+          <i data-lucide="heart"></i>
+          <span class="badge" id="favCount">0</span>
+        </button>
+
+        <!-- Odamcha (Rasm + Katta menyu) -->
+        <div class="profile-menu-wrap" id="profileMenuWrap">
+          <button class="profile-trigger" type="button" onclick="toggleProfileMenu()" id="profileTriggerBtn">
+            <span class="profile-avatar-ring" id="headerAvatarBox">
+              <i data-lucide="user"></i>
+            </span>
+            <span class="profile-trigger-text">
+              <strong id="userLabel" data-i18n="profile">Profil</strong>
+              <small id="userSubLabel" data-i18n="guest">Mehmon</small>
+            </span>
+            <i data-lucide="chevron-down" style="width:15px;height:15px;"></i>
+          </button>
+
+          <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-dd-head" id="profileDropdownHead"></div>
+            <button type="button" class="dd-item" onclick="openAccountModal('profile')">
+              <i data-lucide="user-circle"></i>
+              <span data-i18n="openProfilePage">Shaxsiy sahifa va rasm</span>
+            </button>
+            <button type="button" class="dd-item" onclick="openAccountModal('myads')">
+              <i data-lucide="edit-3"></i>
+              <span data-i18n="editMyAds">E'lonlarni tahrirlash</span>
+            </button>
+            <button type="button" class="dd-item" onclick="openPostModal()">
+              <i data-lucide="plus-circle"></i>
+              <span data-i18n="postAd">E'lon berish</span>
+            </button>
+            <button type="button" class="dd-item" onclick="toggleFavoritesView(); closeProfileMenu();">
+              <i data-lucide="heart"></i>
+              <span data-i18n="likedAds">Layk bosilgan e'lonlar</span>
+            </button>
+            <div class="dd-divider"></div>
+            <button type="button" class="dd-item" onclick="openAdminGate()">
+              <i data-lucide="shield-check"></i>
+              <span data-i18n="adminLogin">Admin sifatida kirish</span>
+            </button>
+            <button type="button" class="dd-item" id="authActionMenuBtn" onclick="handleAuthMenuClick()">
+              <i data-lucide="log-in"></i>
+              <span id="authActionMenuText" data-i18n="signIn">Kirish / Ro'yxat</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="post-ad-btn" type="button" onclick="openPostModal()">
+          <i data-lucide="plus"></i>
+          <span data-i18n="postAd">E'lon berish</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- To'liq Katalog Mega-Menyu (30 ta toifa + Ichki menyular) -->
+  <div class="catalog-overlay" id="catalogOverlay" onclick="closeCatalogOnBg(event)">
+    <div class="catalog-panel">
+      <div class="catalog-header">
+        <div>
+          <h3 data-i18n="allCatsTitle">Barcha bo'limlar</h3>
+          <span class="muted-sm" data-i18n="allCatsSub">30 ta asosiy toifa va ichki bo'limlar</span>
+        </div>
+        <button class="close-btn" type="button" onclick="toggleCatalogModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div class="catalog-body">
+        <div class="catalog-sidebar" id="catalogSidebar"></div>
+        <div class="catalog-content" id="catalogContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Asosiy Sahifa -->
+  <main class="container main-content">
+
+    <!-- Hero Banner -->
+    <section class="hero-card">
+      <div class="hero-left">
+        <span class="hero-badge"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> OsonTop.com</span>
+        <h1 data-i18n="heroTitle">Kerakli buyumni tez toping, o'zingiznikini oson soting.</h1>
+        <p data-i18n="heroDesc">Bitta rasm, aniq narx, to'g'ridan-to'g'ri telefon aloqasi va qulay qidiruv.</p>
+        <div class="hero-actions">
+          <button class="hero-primary-btn" type="button" onclick="openPostModal()">
+            <i data-lucide="plus"></i> <span data-i18n="postAd">E'lon berish</span>
+          </button>
+          <a href="#aboutSiteSection" class="hero-secondary-btn">
+            <i data-lucide="info"></i> <span data-i18n="aboutSiteBtn">Sayt haqida</span>
+          </a>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="stat-tile">
+          <strong>30</strong>
+          <span data-i18n="statCats">Bo'limlar</span>
+        </div>
+        <div class="stat-tile">
+          <strong id="liveAdsCount">0</strong>
+          <span data-i18n="statAds">E'lonlar</span>
+        </div>
+        <div class="stat-tile">
+          <strong id="liveUsersCount">0</strong>
+          <span data-i18n="statUsers">Foydalanuvchi</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tanlangan kategoriya va ichki menyu -->
+    <section class="active-category-bar" id="activeCategoryBar" style="display:none;">
+      <div class="cat-bar-top">
+        <div>
+          <span class="breadcrumb" id="catBreadcrumb">OsonTop.com</span>
+          <h2 id="activeCatTitle">Bo'lim</h2>
+        </div>
+        <button class="reset-filter-btn" type="button" onclick="resetHome()">
+          <i data-lucide="rotate-ccw"></i> <span data-i18n="showAll">Barchasini ko'rsatish</span>
+        </button>
+      </div>
+      <div class="subcat-pills" id="subcatPills"></div>
+    </section>
+
+    <!-- Filtrlar va E'lonlar Lentasi -->
+    <section class="listings-section">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 id="feedHeading" data-i18n="feedTitle">E'lonlar lentasi</h2>
+          <span class="count-pill" id="listingsCounter">0</span>
+        </div>
+        <div class="filter-toolbar">
+          <input type="number" id="minPriceFilter" class="filter-input" data-i18n-placeholder="minPrice" placeholder="Narx dan" oninput="renderListings()" />
+          <input type="number" id="maxPriceFilter" class="filter-input" data-i18n-placeholder="maxPrice" placeholder="Narx gacha" oninput="renderListings()" />
+          <select id="conditionFilter" class="filter-select" onchange="renderListings()">
+            <option value="all" data-i18n="allConditions">Barcha holatlar</option>
+            <option value="Yangi" data-i18n="condNew">Yangi</option>
+            <option value="Ideal" data-i18n="condIdeal">Ideal</option>
+            <option value="Ishlatilgan" data-i18n="condUsed">Ishlatilgan</option>
+          </select>
+          <select id="regionFilter" class="filter-select" onchange="renderListings()">
+            <option value="all" data-i18n="allRegions">Barcha hududlar</option>
+            <option value="Toshkent">Toshkent</option>
+            <option value="Samarqand">Samarqand</option>
+            <option value="Buxoro">Buxoro</option>
+            <option value="Farg'ona">Farg'ona</option>
+            <option value="Andijon">Andijon</option>
+            <option value="Namangan">Namangan</option>
+            <option value="Xorazm">Xorazm</option>
+            <option value="Navoiy">Navoiy</option>
+          </select>
+          <select id="sortFilter" class="filter-select" onchange="renderListings()">
+            <option value="new" data-i18n="sortNew">Avval yangilari</option>
+            <option value="cheap" data-i18n="sortCheap">Avval arzonlari</option>
+            <option value="expensive" data-i18n="sortExpensive">Avval qimmatlari</option>
+          </select>
+          <button type="button" class="mini-btn" onclick="resetHome()" data-i18n="resetFilters">Tozalash</button>
+        </div>
+      </div>
+
+      <div class="listings-grid" id="listingsGrid"></div>
+    </section>
+
+    <!-- Sayt haqida ma'lumot bo'limi -->
+    <section class="about-section" id="aboutSiteSection">
+      <div class="about-card">
+        <div class="about-header">
+          <span class="hero-badge"><i data-lucide="compass" style="width:14px;height:14px;"></i> <span data-i18n="aboutBadge">Platforma haqida</span></span>
+          <h2 data-i18n="aboutTitle">OsonTop.com nima maqsadda yaratilgan va qanday ishlatiladi?</h2>
+          <p data-i18n="aboutPurpose">OsonTop.com odamlar ortiqcha vositachilarsiz, tez va qulay tarzda yangi yoki ishlatilgan buyumlarini sotishi hamda o‘ziga kerakli narsalarni hudud, narx va bo‘lim bo‘yicha tez topishi uchun yaratilgan zamonaviy e’lonlar saytidir.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-box">
+            <div class="about-icon"><i data-lucide="search-check"></i></div>
+            <h3 data-i18n="howFindTitle">Qanday qilib tez topish mumkin?</h3>
+            <p data-i18n="howFindDesc">Qidiruv satriga buyum nomini yozing, 30 ta bo‘limdan birini tanlang yoki narx, holat va viloyat bo‘yicha filtrlang.</p>
+          </div>
+          <div class="about-box">
+            <div class="about-icon"><i data-lucide="image-plus"></i></div>
+            <h3 data-i18n="howPostTitle">Qanday qilib e’lon beriladi?</h3>
+            <p data-i18n="howPostDesc">«E’lon berish» tugmasini bosing, buyum nomini yozing, bitta mos rasm yuklang, narxini kiriting va telefon raqamingizni qoldiring.</p>
+          </div>
+          <div class="about-box">
+            <div class="about-icon"><i data-lucide="heart-handshake"></i></div>
+            <h3 data-i18n="howConnectTitle">Qanday bog‘lanish va saqlash mumkin?</h3>
+            <p data-i18n="howConnectDesc">Yoqqan e’lonlarga layk bosing, sotuvchiga to‘g‘ridan-to‘g‘ri qo‘ng‘iroq qiling yoki ichki xabar orqali savol yuboring.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- E'lon Tafsiloti va Savol-Javob Modali -->
+  <div class="modal-backdrop" id="detailModal" onclick="closeModalOnBg(event, 'detailModal')">
+    <div class="modal-box detail-box" id="detailContent"></div>
+  </div>
+
+  <!-- Foydalanuvchi Kirish / Ro'yxat Modali -->
+  <div class="modal-backdrop" id="authModal" onclick="closeModalOnBg(event, 'authModal')">
+    <div class="modal-box auth-box">
+      <button class="modal-close" type="button" onclick="closeModal('authModal')"><i data-lucide="x"></i></button>
+      <div class="logo" style="margin-bottom: 14px;">
+        <div class="logo-mark">O</div>
+        <span>OsonTop<small>.com</small></span>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')" data-i18n="signInTab">Kirish</button>
+        <button type="button" class="auth-tab" id="tabSignUp" onclick="switchAuthTab('signup')" data-i18n="signUpTab">Ro'yxatdan o'tish</button>
+      </div>
+
+      <div id="authAlert" class="form-alert" style="display:none;"></div>
+
+      <form id="signInForm" onsubmit="handleSignIn(event)" class="clean-form">
+        <label data-i18n="phoneLabel">Telefon raqam</label>
+        <input type="tel" id="loginPhone" placeholder="+998 90 123 45 67" required />
+        <label data-i18n="passwordLabel">Parol</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required />
+        <button type="submit" class="primary-full-btn" data-i18n="signInBtn">Kirish</button>
+      </form>
+
+      <form id="signUpForm" onsubmit="handleSignUp(event)" class="clean-form" style="display:none;">
+        <label data-i18n="nameLabel">Ismingiz</label>
+        <input type="text" id="regName" placeholder="Ismingiz" required />
+        <label data-i18n="phoneLabel">Telefon raqam</label>
+        <input type="tel" id="regPhone" placeholder="+998 90 123 45 67" required />
+        <label data-i18n="passwordLabel">Parol</label>
+        <input type="password" id="regPassword" placeholder="Kamida 4 belgi" minlength="4" required />
+        <button type="submit" class="primary-full-btn" data-i18n="signUpBtn">Ro'yxatdan o'tish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Alohida Shaxsiy Sahifa, Rasm va E'lonlarni Tahrirlash Modali -->
+  <div class="modal-backdrop" id="accountModal" onclick="closeModalOnBg(event, 'accountModal')">
+    <div class="modal-box detail-box">
+      <button class="modal-close" type="button" onclick="closeModal('accountModal')"><i data-lucide="x"></i></button>
+
+      <div class="account-top-bar">
+        <div class="account-identity">
+          <div class="account-big-avatar" id="accountBigAvatar">
+            <i data-lucide="user"></i>
+          </div>
+          <div>
+            <h2 id="accountDisplayName">Foydalanuvchi</h2>
+            <p class="muted-sm" id="accountDisplayPhone">+998 ...</p>
+          </div>
+        </div>
+        <div class="account-nav-tabs">
+          <button type="button" class="sub-pill active" id="accTabProfile" onclick="switchAccountTab('profile')" data-i18n="accTabProfile">Shaxsiy ma'lumot va rasm</button>
+          <button type="button" class="sub-pill" id="accTabAds" onclick="switchAccountTab('myads')" data-i18n="accTabAds">E'lonlarni tahrirlash</button>
+          <button type="button" class="danger-outline-btn" onclick="logoutUser()" data-i18n="logoutBtn">Chiqish</button>
+        </div>
+      </div>
+
+      <div id="accountProfilePane" class="account-pane">
+        <form onsubmit="handleSaveProfile(event)" class="clean-form">
+          <label data-i18n="avatarPhotoLabel">Profil rasmi (shaxsiy rasm)</label>
+          <div class="avatar-upload-row">
+            <img id="profilePhotoPreview" src="" alt="Avatar" class="avatar-preview-img" style="display:none;" />
+            <input type="file" id="profileAvatarInput" accept="image/*" onchange="handleProfileAvatarSelected(event)" />
+          </div>
+
+          <label data-i18n="nameLabel">Ismingiz</label>
+          <input type="text" id="editProfileName" required />
+
+          <label data-i18n="phoneLabel">Telefon raqam</label>
+          <input type="tel" id="editProfilePhone" required />
+
+          <button type="submit" class="primary-full-btn" data-i18n="saveProfileBtn">Profilni saqlash</button>
+        </form>
+      </div>
+
+      <div id="accountAdsPane" class="account-pane" style="display:none;">
+        <div id="myListingsBox" class="my-listings-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yashirin Admin Parol Oynasi -->
+  <div class="modal-backdrop" id="adminGateModal" onclick="closeModalOnBg(event, 'adminGateModal')">
+    <div class="modal-box auth-box">
+      <button class="modal-close" type="button" onclick="closeModal('adminGateModal')"><i data-lucide="x"></i></button>
+      <h3 data-i18n="adminGateTitle">Admin kirish</h3>
+      <p class="muted-sm" style="margin:6px 0 12px;" data-i18n="adminGateSub">Faqat administrator paroli orqali kirish mumkin.</p>
+      <div id="adminGateAlert" class="form-alert error" style="display:none;"></div>
+      <form onsubmit="verifyAdminPassword(event)" class="clean-form">
+        <label data-i18n="passwordLabel">Parol</label>
+        <input type="password" id="adminPassInput" placeholder="Admin parolini kiriting" required />
+        <button type="submit" class="primary-full-btn" data-i18n="enterAdminBtn">Admin panelga kirish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Boshqaruv Paneli Modali -->
+  <div class="modal-backdrop" id="adminPanelModal" onclick="closeModalOnBg(event, 'adminPanelModal')">
+    <div class="modal-box detail-box">
+      <button class="modal-close" type="button" onclick="closeModal('adminPanelModal')"><i data-lucide="x"></i></button>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <div>
+          <h2 data-i18n="adminPanelTitle">Admin Boshqaruv Paneli</h2>
+          <span class="muted-sm" data-i18n="adminPanelSub">Sayt statistikasi va barcha e'lonlar nazorati</span>
+        </div>
+        <button type="button" class="danger-outline-btn" onclick="exitAdminMode()" data-i18n="exitAdminBtn">Admindan chiqish</button>
+      </div>
+
+      <div class="admin-stats-grid">
+        <div class="admin-stat-box">
+          <span data-i18n="adminTotalUsers">Saytga kirgan / ro'yxatdan o'tgan odamlar</span>
+          <strong id="admTotalUsers">0</strong>
+        </div>
+        <div class="admin-stat-box">
+          <span data-i18n="adminActiveVisits">Sayt tashriflari soni</span>
+          <strong id="admTotalVisits">0</strong>
+        </div>
+        <div class="admin-stat-box">
+          <span data-i18n="adminTotalAds">Jami e'lonlar soni</span>
+          <strong id="admTotalAds">0</strong>
+        </div>
+        <div class="admin-stat-box">
+          <span data-i18n="adminTotalLikes">Jami layklar soni</span>
+          <strong id="admTotalLikes">0</strong>
+        </div>
+      </div>
+
+      <h3 style="margin:18px 0 10px;" data-i18n="adminUsersListTitle">Foydalanuvchilar ro'yxati</h3>
+      <div id="adminUsersList" class="admin-list-box"></div>
+
+      <h3 style="margin:18px 0 10px;" data-i18n="adminAdsListTitle">Barcha e'lonlar</h3>
+      <div id="adminAdsList" class="admin-list-box"></div>
+    </div>
+  </div>
+
+  <!-- Yangi E'lon Qo'shish / Tahrirlash Modali (1 ta rasm) -->
+  <div class="modal-backdrop" id="postModal" onclick="closeModalOnBg(event, 'postModal')">
+    <div class="modal-box post-box">
+      <button class="modal-close" type="button" onclick="closeModal('postModal')"><i data-lucide="x"></i></button>
+      <h3 id="postModalTitle" data-i18n="postModalTitle">Yangi e'lon joylashtirish</h3>
+      <form onsubmit="handleSaveAd(event)" class="clean-form">
+        <label data-i18n="adTitleLabel">Buyum nomi</label>
+        <input type="text" id="adTitle" placeholder="Masalan: Samsung muzlatkich yoki Velosiped" required />
+
+        <label data-i18n="adSingleImageLabel">Rasm (faqat 1 ta rasm)</label>
+        <div class="upload-area" onclick="document.getElementById('adImageInput').click()">
+          <input type="file" id="adImageInput" accept="image/*" style="display:none;" onchange="handleSingleImageSelected(event)" />
+          <i data-lucide="image-plus" style="width:28px;height:28px;color:var(--primary);margin-bottom:6px;"></i>
+          <p style="font-size:13px;font-weight:700;" data-i18n="chooseOnePhoto">1 ta rasm tanlash uchun bosing</p>
+          <span class="muted-sm" data-i18n="photoCheckHint">Rasm va buyum nomi mosligi tekshiriladi</span>
+        </div>
+
+        <div class="upload-previews" id="uploadPreviews"></div>
+        <div id="imageValidationMsg" class="form-alert" style="display:none;"></div>
+
+        <div class="form-row">
+          <div>
+            <label data-i18n="catLabel">Bo'lim</label>
+            <select id="adCategory" onchange="updatePostSubcats()">
+              <option value="" data-i18n="optionalCat">Tanlanmagan (ixtiyoriy)</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="subcatLabel">Ichki bo'lim</label>
+            <select id="adSubcategory">
+              <option value="Umumiy">Umumiy</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label data-i18n="condLabel">Holati</label>
+            <select id="adCondition">
+              <option value="Yangi" data-i18n="condNew">Yangi</option>
+              <option value="Ideal" data-i18n="condIdeal">Ideal</option>
+              <option value="Ishlatilgan" data-i18n="condUsed">Ishlatilgan</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="regionLabel">Hudud</label>
+            <select id="adRegion">
+              <option value="Toshkent">Toshkent</option>
+              <option value="Samarqand">Samarqand</option>
+              <option value="Buxoro">Buxoro</option>
+              <option value="Farg'ona">Farg'ona</option>
+              <option value="Andijon">Andijon</option>
+              <option value="Namangan">Namangan</option>
+              <option value="Xorazm">Xorazm</option>
+              <option value="Navoiy">Navoiy</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label data-i18n="priceLabel">Narxi (so'm)</label>
+            <input type="number" id="adPrice" placeholder="Masalan: 1500000" min="0" required />
+          </div>
+          <div class="checkbox-field">
+            <label class="checkbox-label">
+              <input type="checkbox" id="adNegotiable" checked />
+              <span data-i18n="negotiableLabel">Kelishish mumkin</span>
+            </label>
+          </div>
+        </div>
+
+        <label data-i18n="phoneLabel">Telefon raqam</label>
+        <input type="tel" id="adPhone" placeholder="+998 90 123 45 67" required />
+
+        <label data-i18n="descLabel">Tavsif</label>
+        <textarea id="adDesc" rows="2" placeholder="Qo'shimcha ma'lumot..."></textarea>
+
+        <button type="submit" id="submitAdBtn" class="primary-full-btn" data-i18n="saveAdBtn">Saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobil Pastki Menyusi -->
+  <nav class="mobile-bottom-nav">
+    <button type="button" onclick="resetHome()"><i data-lucide="home"></i><span data-i18n="mobHome">Asosiy</span></button>
+    <button type="button" onclick="toggleCatalogModal()"><i data-lucide="layout-grid"></i><span data-i18n="catalog">Katalog</span></button>
+    <button type="button" onclick="openPostModal()" class="mob-plus"><i data-lucide="plus"></i></button>
+    <button type="button" onclick="toggleFavoritesView()"><i data-lucide="heart"></i><span data-i18n="mobLiked">Layk</span></button>
+    <button type="button" onclick="openAccountModal('profile')"><i data-lucide="user"></i><span data-i18n="profile">Profil</span></button>
+  </nav>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
