@@ -1,11 +1,12 @@
-
 /* ==============================
    OSONTOP.COM - MAIN STYLE
 ============================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -13,12 +14,18 @@
 
 :root {
     --primary: #2864ed;
+    --primary-hover: #174ed0;
     --primary-light: #eff5ff;
     --text: #101c32;
     --muted: #64748b;
     --border: #e2e8f0;
     --background: #f3f6fc;
     --white: #ffffff;
+    --menu-bg: #1e293b;
+    --menu-surface: #273549;
+    --menu-text: #f8fafc;
+    --menu-muted: #cbd5e1;
+    --menu-border: rgba(255, 255, 255, 0.14);
 }
 
 body {
@@ -32,7 +39,7 @@ body {
 .navbar {
     width: 100%;
     min-height: 94px;
-    background: white;
+    background: var(--white);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -61,7 +68,7 @@ body {
     width: 48px;
     height: 48px;
     background: var(--primary);
-    color: white;
+    color: var(--white);
     border-radius: 14px;
     display: flex;
     align-items: center;
@@ -108,6 +115,7 @@ body {
     border: none;
     outline: none;
     background: transparent;
+    color: var(--text);
     font-size: 15px;
     flex: 1;
     min-width: 0;
@@ -116,7 +124,7 @@ body {
 
 .search-box button {
     background: var(--primary);
-    color: white;
+    color: var(--white);
     border: none;
     padding: 13px 25px;
     border-radius: 13px;
@@ -126,7 +134,7 @@ body {
 }
 
 .search-box button:hover {
-    background: #174ed0;
+    background: var(--primary-hover);
 }
 
 /* BUTTONS */
@@ -143,11 +151,11 @@ body {
 
 .btn-primary {
     background: var(--primary);
-    color: white;
+    color: var(--white);
 }
 
 .btn-primary:hover {
-    background: #174ed0;
+    background: var(--primary-hover);
     transform: translateY(-2px);
 }
 
@@ -172,7 +180,7 @@ body {
 /* HERO SECTION */
 
 .hero {
-    background: white;
+    background: var(--white);
     border: 1px solid var(--border);
     border-radius: 28px;
     padding: 40px;
@@ -297,7 +305,7 @@ body {
     height: 43px;
     min-width: 125px;
     padding: 0 15px;
-    background: white;
+    background: var(--white);
     border: 1px solid var(--border);
     border-radius: 14px;
     outline: none;
@@ -313,7 +321,7 @@ body {
 /* EMPTY STATE */
 
 .listing-content {
-    background: white;
+    background: var(--white);
     border: 1px solid var(--border);
     border-radius: 27px;
     min-height: 300px;
@@ -358,7 +366,7 @@ body {
 }
 
 .product-card {
-    background: white;
+    background: var(--white);
     border: 1px solid var(--border);
     border-radius: 20px;
     overflow: hidden;
@@ -397,10 +405,58 @@ body {
     font-size: 14px;
 }
 
+/* DARK-MODE MENYULAR, DROPDOWNLAR VA MODALLAR */
+
+.dropdown-menu,
+.nav-dropdown,
+.profile-menu,
+.filter-menu,
+.modal-card,
+.modal-content,
+.drawer-panel,
+.catalog-menu {
+    background: var(--menu-bg);
+    color: var(--menu-text);
+    border: 1px solid var(--menu-border);
+    box-shadow: 0 14px 34px rgba(2, 6, 23, 0.35);
+}
+
+.dropdown-menu a,
+.dropdown-menu button,
+.nav-dropdown a,
+.nav-dropdown button,
+.profile-menu a,
+.profile-menu button,
+.filter-menu button {
+    color: var(--menu-text);
+}
+
+.dropdown-menu a:hover,
+.dropdown-menu button:hover,
+.nav-dropdown a:hover,
+.nav-dropdown button:hover,
+.profile-menu a:hover,
+.profile-menu button:hover,
+.filter-menu button:hover {
+    background: var(--menu-surface);
+    color: var(--white);
+}
+
+.modal-card input,
+.modal-card select,
+.modal-card textarea,
+.modal-content input,
+.modal-content select,
+.modal-content textarea {
+    background: var(--menu-surface);
+    color: var(--menu-text);
+    border: 1px solid var(--menu-border);
+}
+
 /* FOOTER */
 
 .footer {
-    background: white;
+    background: var(--white);
     border-top: 1px solid var(--border);
     padding: 35px 25px;
     text-align: center;
