@@ -1,4 +1,5 @@
-﻿const ADMIN_SECRET = "bekk1204";
+const API_BASE = window.OSONTOP_API_URL || "https://osontop.onrender.com";
+const ADMIN_SECRET = "bekk1204";
 
 const CATEGORIES = [
   { id: 1, name: "Sport va hordiq", ruName: "Спорт и отдых", img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=300&q=80", subs: ["Velosipedlar", "Trenajyorlar", "Gantel va shtangalar", "Futbol va basketbol", "Boks va yakkakurash", "Turizm va palatkalar"] },
