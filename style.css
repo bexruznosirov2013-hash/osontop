@@ -1,174 +1,96 @@
-/* ==============================
-   OSONTOP.COM - FORCE CLEAN UI
-============================== */
+/* =========================================================
+   OSONTOP.COM — style.css
+   Moslangan: foydalanuvchi yuborgan index.html
+   ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-soft: #eff6ff;
-  --bg: #f4f7fb;
-  --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --text: #0f172a;
+  --primary: #2864ed;
+  --primary-dark: #174fc9;
+  --primary-soft: #eff5ff;
+  --text: #101c32;
   --muted: #64748b;
-  --border: #e2e8f0;
-  --shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-
-  /* Dark-mode menyular, dropdownlar va modallar */
-  --menu-bg: #1e293b;
-  --menu-surface: #273549;
-  --menu-text: #f8fafc;
-  --menu-muted: #cbd5e1;
-  --menu-border: rgba(255, 255, 255, 0.14);
+  --border: #e4eaf3;
+  --surface: #ffffff;
+  --page: #f3f6fc;
+  --danger: #e5484d;
+  --success: #159568;
+  --shadow: 0 12px 35px rgba(20, 42, 80, .06);
+  --shadow-lg: 0 24px 70px rgba(15, 30, 60, .18);
+  --radius: 22px;
 }
 
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
-  background: var(--bg) !important;
-  color: var(--text) !important;
-  margin: 0 !important;
+  margin: 0;
+  min-width: 320px;
+  background: var(--page);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
 }
+body, button, input, select, textarea { font-family: 'Plus Jakarta Sans', sans-serif; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; }
+img { max-width: 100%; }
+i[data-lucide] { width: 19px; height: 19px; stroke-width: 2; flex-shrink: 0; }
+.container { width: min(100% - 48px, 1600px); margin-inline: auto; }
+.muted-sm { color: var(--muted); font-size: 12px; }
 
-header,
-.header,
-.navbar,
-.app-header {
-  background: var(--surface) !important;
-  border-bottom: 1px solid var(--border) !important;
+/* HEADER */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
 }
-
-.logo-icon,
-.logo-mark,
-.brand-icon {
-  background: var(--primary) !important;
-  color: #ffffff !important;
+.header-inner {
+  min-height: 94px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
-
-.search-box button,
-.search-btn,
-.search-submit,
-.btn-primary,
-.post-ad-btn,
-.hero-primary-btn {
-  background: var(--primary) !important;
-  color: #ffffff !important;
-  border-color: var(--primary) !important;
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -.9px;
 }
-
-.search-box button:hover,
-.search-btn:hover,
-.search-submit:hover,
-.btn-primary:hover,
-.post-ad-btn:hover,
-.hero-primary-btn:hover {
-  background: var(--primary-hover) !important;
+.logo small { color: var(--primary); font-size: .78em; }
+.logo-mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--primary);
+  border-radius: 14px;
+  font-size: 29px;
+  font-weight: 800;
+  box-shadow: 0 5px 12px rgba(40,100,237,.2);
 }
-
-.hero,
-.hero-banner,
-.hero-card,
-.about-card,
-.listing-content,
-.empty-state,
-.empty-box {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  color: var(--text) !important;
-}
-
-.categories-grid,
-.sections-grid,
-.catalog-grid,
-.products,
-.listings-grid {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 16px !important;
-}
-
-.category-card,
-.section-card,
-.catalog-card,
-.product-card,
-.listing-card {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 16px !important;
-  overflow: hidden !important;
-}
-
-.category-card img,
-.section-card img,
-.catalog-card img,
-.product-card img,
-.listing-card img {
-  width: 100% !important;
-  height: 160px !important;
-  object-fit: cover !important;
-  display: block !important;
-}
-
-/* Dark-mode menyular, dropdownlar va modallar */
-.dropdown-menu,
-.nav-dropdown,
-.profile-menu,
-.profile-dropdown,
-.filter-menu,
-.catalog-menu,
-.catalog-dropdown,
-.catalog-panel,
-.search-dropdown,
-.modal-card,
-.modal-content,
-.modal-box,
-.drawer-panel {
-  background: var(--menu-bg) !important;
-  color: var(--menu-text) !important;
-  border: 1px solid var(--menu-border) !important;
-}
-
-.dropdown-menu a,
-.dropdown-menu button,
-.nav-dropdown a,
-.nav-dropdown button,
-.profile-menu a,
-.profile-menu button,
-.profile-dropdown button,
-.catalog-menu a,
-.catalog-menu button {
-  color: var(--menu-text) !important;
-}
-
-.dropdown-menu a:hover,
-.dropdown-menu button:hover,
-.profile-menu a:hover,
-.profile-menu button:hover,
-.profile-dropdown button:hover,
-.catalog-menu a:hover,
-.catalog-menu button:hover {
-  background: var(--menu-surface) !important;
-  color: #ffffff !important;
-}
-
-@media (max-width: 1024px) {
-  .categories-grid,
-  .sections-grid,
-  .catalog-grid,
-  .products,
-  .listings-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-}
-
-@media (max-width: 768px) {
-  .categories-grid,
-  .sections-grid,
-  .catalog-grid,
-  .products,
-  .listings-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
-  }
-}
+.catalog-btn, .icon-action, .profile-trigger, .post-ad-btn {
+  min-height: 52px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: .2s ease;
+  white-space: nowrap;
